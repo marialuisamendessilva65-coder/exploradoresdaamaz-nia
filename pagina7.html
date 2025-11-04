@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Obrigado por Jogar! 🌿</title>
+<style>
+  body {
+    background: linear-gradient(180deg, #a7f3d0, #6ee7b7);
+    font-family: 'Comic Sans MS', 'Poppins', sans-serif;
+    color: #064e3b;
+    text-align: center;
+    margin: 0;
+    padding: 0;
+  }
+
+  header {
+    background-color: #10b981;
+    color: white;
+    padding: 20px;
+    font-size: 2em;
+    font-weight: bold;
+    border-bottom: 5px solid #059669;
+  }
+
+  main {
+    padding: 40px 20px;
+  }
+
+  h1 {
+    color: #047857;
+    font-size: 2.5em;
+  }
+
+  p {
+    font-size: 1.3em;
+    max-width: 700px;
+    margin: 15px auto;
+    line-height: 1.6em;
+  }
+
+  .animal {
+    font-size: 2em;
+  }
+
+  .btn {
+    display: inline-block;
+    margin-top: 30px;
+    background-color: #16a34a;
+    color: white;
+    padding: 15px 30px;
+    border-radius: 25px;
+    font-size: 1.2em;
+    text-decoration: none;
+    transition: background 0.3s;
+  }
+
+  .btn:hover {
+    background-color: #15803d;
+  }
+
+  footer {
+    background-color: #10b981;
+    color: white;
+    padding: 15px;
+    margin-top: 50px;
+    font-size: 1em;
+  }
+
+  .confete {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    overflow: hidden;
+  }
+
+  .confete span {
+    position: absolute;
+    font-size: 1.5em;
+    animation: cair 3s linear infinite;
+  }
+
+  @keyframes cair {
+    0% { transform: translateY(-10px) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(100vh) rotate(360deg); opacity: 0; }
+  }
+</style>
+</head>
+<body>
+  <header>🌳 Parabéns, Guardião da Amazônia! 🌿</header>
+
+  <main>
+    <h1>👏 Você é incrível!</h1>
+    <p>Obrigado por jogar e participar do nosso site sobre os <strong>animais da Amazônia</strong>! 🐒🦜🐆</p>
+    <p>Você mostrou que é uma criança <strong>muito inteligente</strong>, curiosa e cheia de amor pela natureza! 💚</p>
+    <p>Continue aprendendo e cuidando do <strong>meio ambiente</strong>, pois o planeta precisa de pessoas como você — 
+      que amam, respeitam e protegem os animais e as florestas! 🌎✨</p>
+    <p class="animal">🐸🐍🦋🐒🦜🐆</p>
+    <a href="indexx.html" class="btn">Voltar para o Início</a>
+  </main>
+
+  <footer>🌿 “Quem cuida da Amazônia cuida do futuro do planeta!” 🌿</footer>
+
+  <div class="confete"></div>
+
+  <script>
+    // Efeito de confete com emojis
+    const confete = document.querySelector('.confete');
+    const emojis = ['🍃','🌿','🌎','🦜','🐒','🐍','🦋','🐆'];
+    for (let i = 0; i < 30; i++) {
+      const span = document.createElement('span');
+      span.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+      span.style.left = Math.random() * 100 + '%';
+      span.style.animationDuration = (2 + Math.random() * 3) + 's';
+      confete.appendChild(span);
+    }
+
+    // Mensagem de voz
+    const msg = new SpeechSynthesisUtterance(
+      "Parabéns! Você é muito inteligente! Continue cuidando da Amazônia e dos animais!"
+    );
+    msg.lang = "pt-BR";
+    window.speechSynthesis.speak(msg);
+  </script>
+</body>
+</html>

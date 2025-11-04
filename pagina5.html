@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Quebra‑Cabeça - Animais da Amazônia</title>
+  <style>
+    :root{
+      --g1:#eaf7ee; --g2:#d8f1d9; --g3:#9fd99a; --g4:#3da34a; --g5:#225b2d;
+      --accent:#ffd54a; --radius:14px; --pad:16px;
+      font-family: 'Comic Sans MS', 'Segoe UI', Roboto, Arial, sans-serif;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100vh;background:linear-gradient(180deg,var(--g1),var(--g2));color:var(--g5);display:flex;align-items:center;justify-content:center;padding:24px}
+    .card{width:100%;max-width:980px;background:linear-gradient(180deg,rgba(255,255,255,0.85),rgba(255,255,255,0.7));border-radius:20px;padding:20px;border:4px solid rgba(61,163,74,0.08);box-shadow:0 10px 30px rgba(34,91,45,0.08)}
+    header{display:flex;gap:12px;align-items:center}
+    .logo{width:68px;height:68px;border-radius:12px;background:var(--g4);display:flex;align-items:center;justify-content:center;color:#fff;font-size:36px}
+    h1{margin:0;font-size:22px}
+    p.lead{margin:2px 0 0;font-size:14px}
+    .controls{display:flex;gap:10px;align-items:center;margin-top:14px}
+    select,input[type=number]{padding:8px;border-radius:10px;border:2px solid rgba(34,91,45,0.08)}
+    .btn{background:var(--g4);color:white;padding:8px 12px;border-radius:12px;border:none;cursor:pointer;font-weight:700}
+    .btn.secondary{background:transparent;color:var(--g5);border:2px solid rgba(34,91,45,0.08)}
+
+    .board-wrap{margin-top:18px;display:flex;gap:18px}
+    .left{flex:1}
+    .right{width:220px}
+
+    .grid{display:grid;gap:8px;border-radius:12px;padding:8px;background:linear-gradient(180deg,var(--g2),rgba(255,255,255,0.4));}
+
+    .tile{background:linear-gradient(180deg,var(--g3),var(--g2));border-radius:10px;display:flex;align-items:center;justify-content:center;flex-direction:column;font-size:30px;padding:6px;user-select:none;cursor:grab}
+    .tile.dragging{opacity:0.5;transform:scale(1.02)}
+    .tile.correct{box-shadow:0 0 0 4px rgba(255,213,74,0.12)}
+    .name{font-size:12px;margin-top:6px}
+
+    .info{background:linear-gradient(180deg,var(--g1),var(--g2));padding:12px;border-radius:12px;border:2px dashed rgba(34,91,45,0.06)}
+    .stat{font-weight:800;font-size:18px}
+    .small{font-size:13px;color:rgba(34,91,45,0.8)}
+
+    footer{margin-top:14px;display:flex;justify-content:space-between;align-items:center}
+
+    @media(max-width:700px){.board-wrap{flex-direction:column}.right{width:100%}}
+  </style>
+</head>
+<body>
+  <div class="card">
+    <header>
+      <div class="logo">🌿</div>
+      <div>
+        <h1>Quebra‑Cabeça — Animais da Amazônia</h1>
+        <p class="lead">Arraste as peças para o lugar certo e monte a floresta! Divirta-se e aprenda os nomes.</p>
+        <div class="controls">
+          <label>Nível:
+            <select id="sizeSelect">
+              <option value="3">Fácil (3x3)</option>
+              <option value="4">Médio (4x4)</option>
+              <option value="5">Difícil (5x5)</option>
+            </select>
+          </label>
+          <button class="btn" id="shuffleBtn">Embaralhar</button>
+          <button class="btn secondary" id="solveBtn">Mostrar solução</button>
+          <div style="margin-left:8px">Tempo: <span id="time">00:00</span></div>
+        </div>
+      </div>
+    </header>
+
+    <main class="board-wrap">
+      <div class="left">
+        <div id="grid" class="grid" aria-live="polite"></div>
+      </div>
+      <aside class="right">
+        <div class="info">
+          <div class="stat" id="moves">0</div>
+          <div class="small">Movimentos</div>
+        </div>
+        <div style="height:12px"></div>
+        <div class="info">
+          <div class="stat" id="correct">0</div>
+          <div class="small">Peças no lugar</div>
+        </div>
+        <div style="height:12px"></div>
+        <div class="info" style="text-align:center;margin-top:10px">
+          <div class="small">Dica: arraste uma peça para cima de outra para trocá-las.</div>
+        </div>
+      </aside>
+    </main>
+
+    <footer>
+      <div class="small">Feito para crianças 🌱 Aprenda nomes e divirta-se.</div>
+      <div><button class="btn" id="resetBtn">Reiniciar</button></div>
+    </footer>
+  </div>
+
+  <script>
+    const ANIMAIS = [
+      {emoji:'🦜',name:'Arara'},
+      {emoji:'🐒',name:'Macaco'},
+      {emoji:'🐆',name:'Onça-pintada'},
+      {emoji:'🦋',name:'Borboleta'},
+      {emoji:'🐢',name:'Tartaruga'},
+      {emoji:'🐟',name:'Boto'},
+      {emoji:'🐍',name:'Jibóia'},
+      {emoji:'🦥',name:'Preguiça'},
+      {emoji:'🐸',name:'Rã'},
+      {emoji:'🦦',name:'Lontra'},
+      {emoji:'🦅',name:'Gavião'},
+      {emoji:'🦫',name:'Capivara'},
+      {emoji:'🐊',name:'Jacaré'},
+      {emoji:'🐗',name:'Javali'},
+      {emoji:'🦩',name:'Flamingo'},
+      {emoji:'🦎',name:'Lagarto'},
+      {emoji:'🦌',name:'Cervo'},
+      {emoji:'🐝',name:'Abelha'},
+      {emoji:'🐜',name:'Formiga'},
+      {emoji:'🦚',name:'Pavão'}
+    ];
+
+    const gridEl = document.getElementById('grid');
+    const sizeSelect = document.getElementById('sizeSelect');
+    const shuffleBtn = document.getElementById('shuffleBtn');
+    const solveBtn = document.getElementById('solveBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    const movesEl = document.getElementById('moves');
+    const correctEl = document.getElementById('correct');
+    const timeEl = document.getElementById('time');
+
+    let size = parseInt(sizeSelect.value,10);
+    let total = size*size;
+    let tiles = []; // array of objects {id, emoji, name, correctIndex}
+    let moves = 0; let correct = 0;
+    let dragSrc = null;
+    let timer = null; let seconds = 0;
+
+    function startTimer(){
+      clearInterval(timer); seconds=0; timeEl.textContent='00:00';
+      timer=setInterval(()=>{seconds++; const m=Math.floor(seconds/60).toString().padStart(2,'0'); const s=(seconds%60).toString().padStart(2,'0'); timeEl.textContent=`${m}:${s}`},1000);
+    }
+    function stopTimer(){clearInterval(timer);timer=null}
+
+    function pickAnimals(n){
+      // choose n animals from ANIMAIS shuffled
+      const pool = [...ANIMAIS];
+      for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}
+      return pool.slice(0,n);
+    }
+
+    function buildSolved(){
+      const chosen = pickAnimals(total);
+      tiles = chosen.map((it,idx)=>({id:idx,emoji:it.emoji,name:it.name,correctIndex:idx}));
+    }
+
+    function shuffleTiles(){
+      // Fisher-Yates
+      for(let i=tiles.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[tiles[i],tiles[j]]=[tiles[j],tiles[i]]}
+    }
+
+    function render(){
+      gridEl.innerHTML='';
+      gridEl.style.gridTemplateColumns = `repeat(${size}, 1fr)`;
+      tiles.forEach((t,idx)=>{
+        const btn = document.createElement('button');
+        btn.className='tile';
+        btn.setAttribute('draggable','true');
+        btn.dataset.index = idx;
+        btn.innerHTML = `<div style="font-size:42px">${t.emoji}</div><div class="name">${t.name}</div>`;
+        if(t.correctIndex===idx) btn.classList.add('correct');
+        btn.addEventListener('dragstart', onDragStart);
+        btn.addEventListener('dragover', onDragOver);
+        btn.addEventListener('drop', onDrop);
+        btn.addEventListener('dragend', onDragEnd);
+        gridEl.appendChild(btn);
+      });
+      updateStats();
+    }
+
+    function onDragStart(e){
+      dragSrc = parseInt(this.dataset.index,10);
+      this.classList.add('dragging');
+      try{e.dataTransfer.setData('text/plain',dragSrc)}catch(e){}
+    }
+    function onDragOver(e){e.preventDefault();}
+    function onDrop(e){e.preventDefault();
+      const dst = parseInt(this.dataset.index,10);
+      swapTiles(dragSrc,dst);
+    }
+    function onDragEnd(){this.classList.remove('dragging');dragSrc=null}
+
+    function swapTiles(a,b){
+      if(a===null||b===null||a===b) return;
+      [tiles[a],tiles[b]]=[tiles[b],tiles[a]];
+      moves++; movesEl.textContent = moves;
+      render();
+      checkWin();
+    }
+
+    function updateStats(){
+      movesEl.textContent = moves;
+      correct = tiles.reduce((acc,t,idx)=> acc + (t.correctIndex===idx?1:0),0);
+      correctEl.textContent = `${correct} / ${total}`;
+    }
+
+    function checkWin(){
+      if(tiles.every((t,idx)=> t.correctIndex===idx)){
+        stopTimer(); speak('Parabéns! Você montou o quebra-cabeça!'); showConfetti();
+      }
+    }
+
+    function speak(text){ if('speechSynthesis' in window){const u=new SpeechSynthesisUtterance(text);u.lang='pt-BR';u.rate=0.95;window.speechSynthesis.cancel();window.speechSynthesis.speak(u);} }
+
+    function showConfetti(){for(let i=0;i<40;i++){const c=document.createElement('div');c.style.position='fixed';c.style.left=(Math.random()*80+10)+'%';c.style.top=(Math.random()*10+10)+'%';c.style.width='10px';c.style.height='10px';c.style.borderRadius='50%';const colors=['#ffd54a','#9fd99a','#3da34a','#c9efd0','#8ee4a7'];c.style.background=colors[Math.floor(Math.random()*colors.length)];c.style.zIndex=9999;document.body.appendChild(c);(function(el){setTimeout(()=>el.remove(),1400)})(c);} }
+
+    // Controls
+    shuffleBtn.addEventListener('click',()=>{
+      shuffleTiles(); render(); startTimer(); moves=0; movesEl.textContent=0; seconds=0;
+    });
+    sizeSelect.addEventListener('change',()=>{size=parseInt(sizeSelect.value,10); total=size*size; init();});
+    resetBtn.addEventListener('click',()=>init());
+    solveBtn.addEventListener('click',()=>{buildSolved(); render(); stopTimer(); speak('Aqui está a solução.');});
+
+    function init(){
+      size = parseInt(sizeSelect.value,10); total = size*size; moves=0; movesEl.textContent=0; seconds=0; timeEl.textContent='00:00';
+      buildSolved(); shuffleTiles(); render(); startTimer();
+    }
+
+    // start
+    init();
+
+    // accessibility: keyboard shuffle (S) and restart (R)
+    document.addEventListener('keydown',e=>{if(e.key.toLowerCase()==='s') shuffleBtn.click(); if(e.key.toLowerCase()==='r') resetBtn.click();});
+  </script>
+  <a href="pagina7.html">final</a>
+</body>
+</html>

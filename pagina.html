@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>sons dos animais</title>
+</head>
+<link rel="stylesheet" href="style.css">
+<body>
+
+
+
+
+
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Pequeno Documentário: Animais da Amazônia</title>
+  <style>
+    :root{--bg:#f6fff8;--card:#ffffff;--accent:#0b784a;--soft:#a8e6cf}
+    *{box-sizing:border-box;font-family:Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial}
+    body{margin:0;background:linear-gradient(180deg,#eafff0 0%,var(--bg) 100%);color:#043927}
+    header{background:var(--accent);color:#fff;padding:28px 20px;text-align:center}
+    header h1{margin:0;font-size:clamp(20px,4vw,34px)}
+    header p{margin:6px 0 0;opacity:.95}
+
+    .wrap{max-width:1100px;margin:28px auto;padding:0 16px}
+    .intro{background:var(--card);border-radius:16px;padding:16px 20px;box-shadow:0 8px 20px rgba(3,57,41,.06);display:flex;gap:18px;align-items:center}
+    .intro .story{flex:1}
+    .intro .play{width:120px;text-align:center}
+    button.playbtn{background:var(--soft);border:2px dashed var(--accent);border-radius:12px;padding:10px 12px;font-weight:700;cursor:pointer}
+
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px;margin-top:20px}
+    .card{background:var(--card);border-radius:14px;padding:14px;box-shadow:0 6px 18px rgba(3,57,41,.06);border:1px solid rgba(4,57,39,.04)}
+    .emoji{font-size:64px;margin-bottom:6px}
+    .title{font-size:18px;font-weight:700;margin:6px 0}
+    .tag{display:inline-block;background:#eef9f2;color:var(--accent);padding:6px 8px;border-radius:10px;font-weight:700;margin-bottom:8px}
+    .excerpt{margin:6px 0 12px;line-height:1.35}
+
+    .actions{display:flex;gap:8px}
+    .btn{padding:8px 10px;border-radius:10px;border:none;cursor:pointer;font-weight:700}
+    .btn.info{background:linear-gradient(90deg,var(--accent),#0ea06b);color:#fff}
+    .btn.sound{background:#fff;border:2px solid var(--accent);color:var(--accent)}
+
+    footer{margin:32px 0;text-align:center;color:#0a3d2a}
+
+    /* modal */
+    .modal{position:fixed;inset:0;background:rgba(2,18,15,.45);display:flex;align-items:center;justify-content:center;padding:18px;visibility:hidden;opacity:0;transition:.18s}
+    .modal.open{visibility:visible;opacity:1}
+    .panel{background:var(--card);border-radius:14px;padding:18px;max-width:780px;width:100%;box-shadow:0 20px 60px rgba(3,57,41,.3)}
+    .panel h2{margin:0 0 10px}
+    .facts{display:flex;gap:12px;flex-wrap:wrap}
+    .fact{background:#f0fff6;padding:10px;border-radius:10px;border:1px solid rgba(7,72,50,.06);flex:1;min-width:150px}
+
+    /* playful footer */
+    .credit{font-size:13px;opacity:.85}
+    @media (max-width:560px){.intro{flex-direction:column;align-items:flex-start}.intro .play{width:100%}}
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Pequeno Documentário: Animais da Amazônia</h1>
+    <p>Um catálogo interativo para crianças — descubra quem vive na maior floresta tropical do mundo!</p>
+  </header>
+
+  <main class="wrap">
+    <section class="intro">
+      <div class="story">
+        <strong>Olá, explorador!</strong>
+        <p>Bem-vindo à nossa viagem pela Amazônia. Clique em "Tocar" e eu vou contar uma história sobre cada amigo animal — com voz alta e divertida!</p>
+      </div>
+      <div class="play">
+        <button id="playTour" class="playbtn">Tocar Documentário ▶️</button>
+        <div style="margin-top:8px;font-size:12px;opacity:.9">Também dá para clicar no botão de som de cada cartão.</div>
+      </div>
+    </section>
+
+    <section class="grid" id="catalog">
+      <!-- card: jaguar -->
+      <article class="card" data-animal="onça-pintada">
+        <div class="emoji">🐆</div>
+        <div class="tag">Onça-pintada</div>
+        <div class="title">O grande felino da floresta</div>
+        <p class="excerpt">A onça é um caçador forte que adora nadar. Ela ajuda a floresta a ficar saudável ao manter o número de animais equilibrado.</p>
+        <div class="actions">
+          <button class="btn info" data-open="onça-pintada">Saiba mais</button>
+          <button class="btn sound" data-read="A onça-pintada é poderosa e ágil. Ela gosta de água e é muito importante para a floresta.">🔊 Ouvir</button>
+        </div>
+      </article>
+
+      <!-- card: boto -->
+      <article class="card" data-animal="boto">
+        <div class="emoji">🐬</div>
+        <div class="tag">Boto</div>
+        <div class="title">O golfinho cor-de-rosa</div>
+        <p class="excerpt">Os botos vivem nos rios da Amazônia. Muitos ficam rosados quando crescem — por isso são famosos!</p>
+        <div class="actions">
+          <button class="btn info" data-open="boto">Saiba mais</button>
+          <button class="btn sound" data-read="O boto é um golfinho de água doce. Alguns machos ficam rosados e são muito curiosos.">🔊 Ouvir</button>
+        </div>
+      </article>
+
+      <!-- card: preguiça -->
+      <article class="card" data-animal="preguica">
+        <div class="emoji">🦥</div>
+        <div class="tag">Preguiça</div>
+        <div class="title">O mestre da calma</div>
+        <p class="excerpt">A preguiça se move devagar e passa a maior parte do tempo nas árvores. Tem um pelo que vira casa para pequenas plantas e bichinhos!</p>
+        <div class="actions">
+          <button class="btn info" data-open="preguica">Saiba mais</button>
+          <button class="btn sound" data-read="A preguiça é muito lenta, mas sua vida é cheia de segredos: seu pelo ajuda plantas a crescerem nela.">🔊 Ouvir</button>
+        </div>
+      </article>
+
+      <!-- card: arara -->
+      <article class="card" data-animal="arara">
+        <div class="emoji">🦜</div>
+        <div class="tag">Arara</div>
+        <div class="title">A colorida do céu</div>
+        <p class="excerpt">As araras têm cores fortes e voam alto nas copas das árvores. Muitas se reúnem perto de paredões de argila para comer um pozinho especial.</p>
+        <div class="actions">
+          <button class="btn info" data-open="arara">Saiba mais</button>
+          <button class="btn sound" data-read="A arara é uma ave muito colorida. Ela adora voar em pares e comer frutas e sementes.">🔊 Ouvir</button>
+        </div>
+      </article>
+
+    </section>
+
+    <footer>
+      <div class="credit">Criado como um documentário interativo — clique em "Saiba mais" para explorar curiosidades e em "Ouvir" para escutar as descrições.</div>
+    </footer>
+  </main>
+
+  <!-- modal -->
+  <div id="modal" class="modal" role="dialog" aria-hidden="true">
+    <div class="panel" id="panel">
+      <button id="close" style="float:right;border:0;background:transparent;font-weight:800;cursor:pointer">✖</button>
+      <h2 id="mTitle">Título</h2>
+      <p id="mText">Texto</p>
+      <div class="facts" id="mFacts"></div>
+    </div>
+  </div>
+
+  <script>
+    const catalog = document.getElementById('catalog');
+    const modal = document.getElementById('modal');
+    const mTitle = document.getElementById('mTitle');
+    const mText = document.getElementById('mText');
+    const mFacts = document.getElementById('mFacts');
+    const close = document.getElementById('close');
+
+    const animals = {
+      'onça-pintada':{
+        title:'Onça-pintada',
+        text:'A onça-pintada é o maior felino das Américas. Vive sozinha e é nadadora excelente. Ela ajuda a manter as florestas equilibradas.',
+        facts:['Também chamada de jaguar','Pode nadar muito bem','É um símbolo cultural de povos indígenas']
+      },
+      'boto':{
+        title:'Boto',
+        text:'O boto é o golfinho de água doce da Amazônia. Alguns machos ficam cor-de-rosa. Eles usam sinais sonoros para se comunicar e caçar peixes.',
+        facts:['Também chamado de golfinho cor-de-rosa','Vive em rios e igarapés','É um animal muito inteligente']
+      },
+      'preguica':{
+        title:'Preguiça',
+        text:'A preguiça se move devagar e passa quase toda a vida nas árvores. Seu pelo é um pequeno ecossistema que ajuda fungos e algas a viverem.',
+        facts:['Passa muito tempo pendurada em galhos','Move-se lentamente para poupar energia','Tem algas que vivem em seu pelo']
+      },
+      'arara':{
+        title:'Arara',
+        text:'As araras são aves coloridas e barulhentas. Muitas espécies visitam “colpas” (paredões de argila) para comer minerais que ajudam sua digestão.',
+        facts:['Tem cores fortes e bico poderoso','Voa em pares ou grupos','Visita colpas para obter minerais']
+      }
+    };
+
+    // open modal with animal info
+    catalog.addEventListener('click', e=>{
+      const openBtn = e.target.closest('[data-open]');
+      const readBtn = e.target.closest('[data-read]');
+      if(openBtn){
+        const key = openBtn.getAttribute('data-open');
+        showAnimal(key);
+      } else if(readBtn){
+        const text = readBtn.getAttribute('data-read');
+        speak(text);
+      }
+    });
+
+    function showAnimal(key){
+      const a = animals[key];
+      if(!a) return;
+      mTitle.textContent = a.title;
+      mText.textContent = a.text;
+      mFacts.innerHTML = '';
+      a.facts.forEach(f=>{
+        const d = document.createElement('div'); d.className='fact'; d.textContent = f; mFacts.appendChild(d);
+      });
+      modal.classList.add('open'); modal.setAttribute('aria-hidden','false');
+    }
+    close.addEventListener('click', ()=>{modal.classList.remove('open'); modal.setAttribute('aria-hidden','true')});
+    modal.addEventListener('click', e=>{ if(e.target===modal){ modal.classList.remove('open'); modal.setAttribute('aria-hidden','true') } });
+
+    // speech
+    function speak(text){
+      if(!('speechSynthesis' in window)){
+        alert('Seu navegador não suporta leitura por voz.'); return;
+      }
+      window.speechSynthesis.cancel();
+      const ut = new SpeechSynthesisUtterance(text);
+      ut.lang = 'pt-BR'; ut.rate = 0.95; ut.pitch = 1.05;
+      window.speechSynthesis.speak(ut);
+    }
+
+    // play tour: read each card in order
+    document.getElementById('playTour').addEventListener('click', async ()=>{
+      const keys = ['onça-pintada','boto','preguica','arara'];
+      for(const k of keys){
+        const a = animals[k];
+        speak(a.title + '. ' + a.text);
+        // wait roughly while it reads (best-effort)
+        await new Promise(r=>setTimeout(r, 4200));
+      }
+    });
+
+    // accessibility: allow Enter to trigger sound on focused sound buttons
+    document.addEventListener('keydown', e=>{
+      if(e.key === 'Enter' && document.activeElement.matches('[data-read]')){
+        speak(document.activeElement.getAttribute('data-read'))
+      }
+    });
+
+  </script>
+  <button class= "actions">
+  <a href="pagina3.html">Mapa do Brasil</a>
+  </button>
+</body>
+</html>
+
+
+
+
+
+</body>
+</html>

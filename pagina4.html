@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Jogo da Memória - Animais da Amazônia</title>
+  <style>
+    :root{
+      --green-1:#e9f7ee;
+      --green-2:#c9efd0;
+      --green-3:#86c88c;
+      --green-4:#3da34a;
+      --green-5:#276b35;
+      --accent:#ffd54a;
+      --card-size:100px;
+      --radius:16px;
+      font-family: 'Comic Sans MS', 'Segoe UI', Roboto, Arial, sans-serif;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      min-height:100vh;
+      background:linear-gradient(180deg,var(--green-1),var(--green-2));
+      color:var(--green-5);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:24px;
+    }
+
+    .wrap{
+      width:100%;
+      max-width:980px;
+      background:linear-gradient(180deg,rgba(255,255,255,0.8),rgba(255,255,255,0.6));
+      border-radius:22px;
+      box-shadow:0 10px 30px rgba(20,60,20,0.12);
+      padding:18px;
+      border:4px solid rgba(61,163,74,0.12);
+    }
+
+    header{
+      display:flex;
+      align-items:center;
+      gap:14px;
+      margin-bottom:8px;
+    }
+    .logo{
+      width:72px;height:72px;border-radius:14px;background:var(--green-4);display:flex;align-items:center;justify-content:center;color:#fff;font-size:36px;box-shadow:0 4px 12px rgba(39,107,53,0.2);
+    }
+    h1{font-size:22px;margin:0}
+    p.lead{margin:2px 0 0;font-size:14px;opacity:0.9}
+
+    .controls{
+      display:flex;gap:10px;align-items:center;margin-top:12px;flex-wrap:wrap;
+    }
+    .btn{background:var(--green-4);color:white;padding:8px 12px;border-radius:12px;border:none;cursor:pointer;font-weight:700;box-shadow:0 6px 0 rgba(0,0,0,0.06);}
+    .btn.secondary{background:transparent;color:var(--green-5);border:2px solid rgba(39,107,53,0.12);}
+
+    .stats{margin-left:auto;display:flex;gap:12px;align-items:center}
+    .stat{background:var(--green-3);padding:8px 12px;border-radius:12px;font-weight:700}
+
+    .board-wrap{margin-top:18px;display:flex;gap:12px}
+    .board{flex:1;display:grid;grid-template-columns:repeat(4,1fr);gap:12px;align-self:start}
+
+    .card{
+      width:100%;
+      aspect-ratio:1/1;
+      perspective:800px;
+    }
+    .card-inner{
+      position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform 400ms cubic-bezier(.2,.9,.3,1);
+      border-radius:14px;box-shadow:0 6px 12px rgba(20,60,20,0.08);
+    }
+    .card.flipped .card-inner{transform:rotateY(180deg)}
+    .card-face{position:absolute;inset:0;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:36px;backface-visibility:hidden}
+    .card-front{background:linear-gradient(180deg,var(--green-3),var(--green-2));color:var(--green-5);transform:rotateY(180deg);font-size:28px;flex-direction:column;padding:8px}
+    .card-back{background:linear-gradient(180deg,var(--green-4),var(--green-5));color:white}
+    .animal-name{font-size:12px;margin-top:6px}
+
+    .matched .card-inner{box-shadow:0 0 0 4px rgba(255,213,74,0.12);transform:scale(0.98)}
+
+    .footer{margin-top:12px;display:flex;justify-content:space-between;align-items:center}
+    .hint{font-size:13px;color:rgba(39,107,53,0.9)}
+
+    /* responsive */
+    @media (max-width:560px){
+      .board{grid-template-columns:repeat(3,1fr)}
+      :root{--card-size:86px}
+    }
+    
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="logo">🌿</div>
+      <div>
+        <h1>Jogo da Memória — Animais da Amazônia</h1>
+        <p class="lead">Junte os pares! Clique nas cartas e descubra os animais da floresta amazônica.</p>
+        <div class="controls">
+          <button class="btn" id="restartBtn">Reiniciar</button>
+          <button class="btn secondary" id="showAllBtn">Mostrar todos (3s)</button>
+          <label style="margin-left:8px">Nível:
+            <select id="levelSelect" style="margin-left:6px;padding:6px;border-radius:8px">
+              <option value="8">Fácil (8 pares)</option>
+              <option value="10">Médio (10 pares)</option>
+              <option value="12">Difícil (12 pares)</option>
+            </select>
+          </label>
+          <div class="stats">
+            <div class="stat">Jogadas: <span id="moves">0</span></div>
+            <div class="stat">Acertos: <span id="matches">0</span></div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <div class="board-wrap">
+        <div class="board" id="board" aria-live="polite"></div>
+      </div>
+      <div class="footer">
+        <div class="hint">Dica: peça para um amigo jogar com você! Aprenda o nome dos animais quando descobrir um par.</div>
+        <div style="font-size:13px;opacity:0.9">Feito com carinho 🌱</div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    // Lista de animais (emoji + nome). Todos são fauna típica da Amazônia.
+    const ANIMAIS = [
+      {emoji:'🦜',name:'Arara'},
+      {emoji:'🐒',name:'Macaco'},
+      {emoji:'🐆',name:'Onça-pintada'},
+      {emoji:'🦋',name:'Borboleta'},
+      {emoji:'🐢',name:'Tartaruga'},
+      {emoji:'🐟',name:'Boto-cor-de-rosa'},
+      {emoji:'🐍',name:'Jibóia'},
+      {emoji:'🦥',name:'Bicho-preguiça'},
+      {emoji:'🐸',name:'Rã-dardo'},
+      {emoji:'🦦',name:'Lontra'},
+      {emoji:'🦤',name:'Gavião'},
+      {emoji:'🦫',name:'Capivara'}
+    ];
+
+    const boardEl = document.getElementById('board');
+    const movesEl = document.getElementById('moves');
+    const matchesEl = document.getElementById('matches');
+    const restartBtn = document.getElementById('restartBtn');
+    const showAllBtn = document.getElementById('showAllBtn');
+    const levelSelect = document.getElementById('levelSelect');
+
+    let levelPairs = parseInt(levelSelect.value,10);
+    let deck = [];
+    let firstCard = null;
+    let secondCard = null;
+    let lockBoard = false;
+    let moves = 0;
+    let matches = 0;
+
+    function createDeck(pairsCount){
+      const pool = [...ANIMAIS];
+      // shuffle pool and take pairsCount
+      for(let i=pool.length-1;i>0;i--){
+        const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]];
+      }
+      const chosen = pool.slice(0,pairsCount);
+      const doubled = [];
+      chosen.forEach((it,idx)=>{
+        // each item appear twice with id
+        doubled.push({...it,id:idx+'a'});
+        doubled.push({...it,id:idx+'b'});
+      });
+      // shuffle doubled
+      for(let i=doubled.length-1;i>0;i--){
+        const j=Math.floor(Math.random()*(i+1));[doubled[i],doubled[j]]=[doubled[j],doubled[i]];
+      }
+      return doubled;
+    }
+
+    function renderBoard(){
+      boardEl.innerHTML='';
+      // adjust grid columns depending on number of cards
+      const cols = window.innerWidth < 560 ? 3 : 4;
+      boardEl.style.gridTemplateColumns = `repeat(${cols},1fr)`;
+
+      deck.forEach(card=>{
+        const cardEl = document.createElement('button');
+        cardEl.className='card';
+        cardEl.setAttribute('data-id',card.id);
+        cardEl.setAttribute('data-name',card.name);
+        cardEl.setAttribute('aria-label','Carta: ' + card.name);
+        cardEl.innerHTML = `
+          <div class="card-inner">
+            <div class="card-face card-front">
+              <div style="font-size:48px">${card.emoji}</div>
+              <div class="animal-name">${card.name}</div>
+            </div>
+            <div class="card-face card-back">❓</div>
+          </div>
+        `;
+        cardEl.addEventListener('click',()=>onCardClick(cardEl));
+        boardEl.appendChild(cardEl);
+      });
+    }
+
+    function onCardClick(cardEl){
+      if(lockBoard) return;
+      if(cardEl.classList.contains('flipped')||cardEl.classList.contains('matched')) return;
+      flipCard(cardEl);
+      if(!firstCard){
+        firstCard = cardEl;return;
+      }
+      secondCard = cardEl;
+      moves++;
+      movesEl.textContent=moves;
+
+      const name1 = firstCard.getAttribute('data-name');
+      const name2 = secondCard.getAttribute('data-name');
+
+      if(name1 === name2){
+        // match!
+        setTimeout(()=>{
+          firstCard.classList.add('matched');
+          secondCard.classList.add('matched');
+          matches++;
+          matchesEl.textContent=matches;
+          speak(`${name1} — muito bem!`);
+          resetPick();
+          if(matches === deck.length/2) gameWin();
+        },350);
+      } else {
+        lockBoard=true;
+        setTimeout(()=>{
+          unflipCard(firstCard);
+          unflipCard(secondCard);
+          resetPick();
+        },800);
+      }
+    }
+
+    function flipCard(el){
+      el.classList.add('flipped');
+      // play small click sound using WebAudio API (simple beep)
+      try{
+        const ctx = new (window.AudioContext||window.webkitAudioContext)();
+        const o = ctx.createOscillator();
+        const g = ctx.createGain();
+        o.type='sine';o.frequency.value=880;g.gain.value=0.01; o.connect(g);g.connect(ctx.destination);o.start();
+        setTimeout(()=>{o.stop();ctx.close()},80);
+      }catch(e){}
+    }
+    function unflipCard(el){el.classList.remove('flipped');}
+    function resetPick(){firstCard=null;secondCard=null;lockBoard=false;}
+
+    function gameWin(){
+      speak('Parabéns! Você encontrou todos os pares!');
+      showConfetti();
+    }
+
+    function speak(text){
+      if('speechSynthesis' in window){
+        const ut = new SpeechSynthesisUtterance(text);
+        ut.lang='pt-BR';
+        ut.rate=0.95;window.speechSynthesis.cancel();window.speechSynthesis.speak(ut);
+      }
+    }
+
+    function showConfetti(){
+      // simple confetti by creating colored circles
+      for(let i=0;i<40;i++){
+        const c=document.createElement('div');
+        c.style.position='fixed';
+        c.style.left=(Math.random()*80+10)+'%';
+        c.style.top=(Math.random()*40+10)+'%';
+        c.style.width='10px';c.style.height='10px';
+        c.style.borderRadius='50%';
+        const colors=['#ffd54a','#86c88c','#3da34a','#c9efd0','#8ee4a7'];
+        c.style.background=colors[Math.floor(Math.random()*colors.length)];
+        c.style.opacity='0.95';
+        c.style.transform=`translateY(${Math.random()*200}px) rotate(${Math.random()*360}deg)`;
+        c.style.zIndex=9999;document.body.appendChild(c);
+        (function(el){setTimeout(()=>el.remove(),1500)})(c);
+      }
+    }
+
+    function restartGame(){
+      levelPairs = parseInt(levelSelect.value,10);
+      deck = createDeck(levelPairs);
+      moves=0;matches=0;firstCard=null;secondCard=null;lockBoard=false;
+      movesEl.textContent='0';matchesEl.textContent='0';
+      renderBoard();
+    }
+
+    restartBtn.addEventListener('click',()=>restartGame());
+    levelSelect.addEventListener('change',()=>restartGame());
+    showAllBtn.addEventListener('click',()=>{
+      // show all for 3 seconds then hide
+      if(lockBoard) return;
+      lockBoard=true;
+      const cards = Array.from(document.querySelectorAll('.card'));
+      cards.forEach(c=>c.classList.add('flipped'));
+      setTimeout(()=>{
+        cards.forEach(c=>{
+          if(!c.classList.contains('matched')) c.classList.remove('flipped');
+        });
+        lockBoard=false;
+      },3000);
+    });
+
+    // init
+    restartGame();
+
+    // keyboard accessibility: press R to restart
+    document.addEventListener('keydown',e=>{
+      if(e.key.toLowerCase()==='r') restartGame();
+      if(e.key.toLowerCase()==='h') speak('Dica: encontre os pares!');
+    });
+  </script>
+
+   <div class="stat">
+  <a href="pagina5.html">quebra cabeça</a>
+  </div>
+  
+</body>
+</html>
